@@ -1,0 +1,120 @@
+:root.intent-gate--locked {
+  overflow: hidden;
+}
+
+.intent-gate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: radial-gradient(circle at top, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.98));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  box-sizing: border-box;
+  backdrop-filter: blur(2px);
+}
+
+.intent-gate-modal {
+  width: min(480px, 100%);
+  background: rgba(7, 12, 24, 0.95);
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  border-radius: 20px;
+  padding: 32px;
+  color: #f8fafc;
+  font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.6);
+}
+
+.intent-gate-modal h1 {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+}
+
+.intent-gate-modal p {
+  margin: 0 0 20px;
+  color: #cbd5f5;
+  line-height: 1.6;
+}
+
+.intent-gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.intent-gate-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.intent-gate-form textarea {
+  width: auto;
+  min-height: 120px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(15, 23, 42, 0.6);
+  color: #f8fafc;
+  font-size: 0.95rem;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.intent-gate-form textarea:focus {
+  border-color: rgba(129, 140, 248, 0.9);
+  background: rgba(15, 23, 42, 0.85);
+}
+
+.intent-gate-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.intent-gate-actions button {
+  flex: 1;
+  min-width: 140px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: none;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+}
+
+.intent-gate-primary {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #ffffff;
+  box-shadow: 0 10px 30px rgba(99, 102, 241, 0.45);
+}
+
+.intent-gate-primary:hover {
+  transform: translateY(-1px);
+}
+
+.intent-gate-secondary {
+  background: rgba(15, 23, 42, 0.6);
+  color: #cbd5f5;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+.intent-gate-secondary:hover {
+  background: rgba(15, 23, 42, 0.8);
+}
+
+@media (max-width: 480px) {
+  .intent-gate-modal {
+    padding: 24px;
+    border-radius: 16px;
+  }
+
+  .intent-gate-actions {
+    flex-direction: column;
+  }
+}

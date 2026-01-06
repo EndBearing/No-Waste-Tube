@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "No Waste Tube",
+  "description": "YouTube閲覧前に目的入力を求め、1時間キャッシュする自己制御サポート拡張機能。",
+  "version": "0.1.0",
+  "icons": {
+    "16": "assets/image/16.png",
+    "32": "assets/image/32.png",
+    "48": "assets/image/48.png",
+    "128": "assets/image/128.png"
+  },
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "src/content.js"
+      ],
+      "css": [
+        "src/content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "No Waste Tube"
+  }
+}
