@@ -6,6 +6,73 @@ let textareaRef = null;
 let submitButtonRef = null;
 let cancelButtonRef = null;
 let focusOrigin = null;
+let feedbackRef = null;
+
+async function isAIAvailable() {
+  if (typeof LanguageModel === "undefined") {
+    console.log("[IntentGate] LanguageModel is undefined → AI unavailable");
+    return false;
+  }
+  try {
+    const state = await LanguageModel.availability();
+    console.log("[IntentGate] LanguageModel.availability():", state);
+    return state === "available";
+  } catch (err) {
+    console.warn("[IntentGate] availability() threw:", err);
+    return false;
+  }
+}
+
+async function validateIntentWithAI(intentText) {
+  let session = null;
+  try {
+    console.log("[IntentGate] Creating AI session...");
+    session = await LanguageModel.create();
+    console.log("[IntentGate] Session created. Sending prompt:", intentText);
+
+    const prompt =
+      "あなたはYouTube視聴目的の具体性を評価するAIです。\n" +
+      "良い例:「推しの新曲MVを1本見る」「ReactのuseEffectを学ぶ」→ valid:true\n" +
+      "悪い例:「YouTube見る」「暇だから」「なんとなく」→ valid:false\n\n" +
+      `評価対象の視聴目的:「${intentText}」\n\n` +
+      "以下のJSON形式だけで回答してください。説明文は不要です。\n" +
+      '具体的な場合: {"valid":true,"feedback":""}\n' +
+      '曖昧な場合:  {"valid":false,"feedback":"改善案を30字以内で"}';
+
+    const responseConstraint = {
+      type: "object",
+      properties: {
+        valid: { type: "boolean" },
+        feedback: { type: "string" },
+      },
+      required: ["valid", "feedback"],
+    };
+
+    let raw;
+    try {
+      raw = await session.prompt(prompt, { responseConstraint });
+      console.log("[IntentGate] AI raw response (with responseConstraint):", raw);
+    } catch {
+      raw = await session.prompt(prompt);
+      console.log("[IntentGate] AI raw response (without responseConstraint):", raw);
+    }
+
+    const match = raw.match(/\{[\s\S]*?\}/);
+    if (match) {
+      const parsed = JSON.parse(match[0]);
+      console.log("[IntentGate] Parsed result:", parsed);
+      if (typeof parsed.valid === "boolean") {
+        return { valid: parsed.valid, feedback: parsed.feedback ?? "" };
+      }
+    }
+    console.warn("[IntentGate] Could not parse JSON from response, falling back to valid=true");
+  } catch (err) {
+    console.warn("[IntentGate] AI validation error:", err);
+  } finally {
+    session?.destroy();
+  }
+  return { valid: true, feedback: "" };
+}
 
 async function sendMessage(payload) {
   try {
@@ -41,6 +108,7 @@ function destroyModal() {
     focusOrigin.focus();
   }
   focusOrigin = null;
+  feedbackRef = null;
 }
 
 function createModalElements() {
@@ -69,6 +137,10 @@ function createModalElements() {
 
   const label = document.createElement("label");
   label.textContent = "今回の目的";
+
+  const feedback = document.createElement("p");
+  feedback.className = "intent-gate-feedback";
+  feedbackRef = feedback;
 
   const textarea = document.createElement("textarea");
   textarea.required = true;
@@ -105,7 +177,7 @@ function createModalElements() {
 
   buttonRow.append(submitButton, cancelButton);
   label.append(textarea);
-  form.append(label, buttonRow);
+  form.append(label, feedback, buttonRow);
   modal.append(title, description, form);
   overlay.append(modal);
 
@@ -122,10 +194,32 @@ function createModalElements() {
       redirectToChromeTop("empty-intent");
       return;
     }
-    submitButtonRef.disabled = true;
-    submitButtonRef.textContent = "記録中...";
-    cancelButtonRef.disabled = true;
 
+    submitButtonRef.disabled = true;
+    cancelButtonRef.disabled = true;
+    if (feedbackRef) {
+      feedbackRef.textContent = "";
+      delete feedbackRef.dataset.state;
+    }
+
+    const aiReady = await isAIAvailable();
+    if (aiReady) {
+      submitButtonRef.textContent = "AIが確認中…";
+      const { valid, feedback } = await validateIntentWithAI(intentText);
+      if (!valid) {
+        if (feedbackRef) {
+          feedbackRef.textContent = feedback || "もう少し具体的に書いてみましょう。";
+          feedbackRef.dataset.state = "warn";
+        }
+        submitButtonRef.disabled = false;
+        submitButtonRef.textContent = "視聴目的を確定";
+        cancelButtonRef.disabled = false;
+        textareaRef?.focus();
+        return;
+      }
+    }
+
+    submitButtonRef.textContent = "記録中…";
     const response = await sendMessage({ type: "setIntent", intent: intentText });
     if (response?.ok) {
       destroyModal();
@@ -133,7 +227,7 @@ function createModalElements() {
       submitButtonRef.disabled = false;
       submitButtonRef.textContent = "視聴目的を確定";
       cancelButtonRef.disabled = false;
-      textareaRef.focus();
+      textareaRef?.focus();
       console.warn("Intent Gate: failed to store intent", response);
     }
   });
