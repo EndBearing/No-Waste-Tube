@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "No Waste Tube",
   "description": "YouTube閲覧前に目的入力を求め、1時間キャッシュする自己制御サポート拡張機能。",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "icons": {
     "16": "assets/image/16.png",
     "32": "assets/image/32.png",
